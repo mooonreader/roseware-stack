@@ -2,7 +2,7 @@
    projected on to the surface along the eye ray, so islands and boats still cover them correctly. */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { M2U } from './glsl.js?v=1798543911';
+import { M2U } from './glsl.js?v=1798544007';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, R = Math.random, rr = (a, b) => a + R() * (b - a);
 const ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -184,9 +184,9 @@ export const createLife = ({ scene, uT, NIGHT, AMB, KEY, sunL, WU, RIP, TIER, RM
             m.position.set(tmp.x + (q[0] * c + q[1] * s) * st.s, (-1.7 - i * .25 + Math.sin(t * .5 + q[2]) * .35 - Math.sin(l * Math.PI) * .3) * st.s, tmp.z + (-q[0] * s + q[1] * c) * st.s); m.rotation.set(-l * Math.PI * 2, yaw, Math.sin(t * .6 + q[2]) * .16); m.scale.setScalar(st.s * sc * (1 - i * .08));
             if (NN() > .3 && t - (m.userData.g || 0) > .24) { m.userData.g = t; stamp(m.position.x + rr(-2, 2) * st.s, m.position.z + rr(-2, 2) * st.s, rr(1.2, 2.2) * st.s, 0, 2.6, .8); } }); this.at = ms[0].position; return true; } }); return ms[0]; },
     turtle() { const m = free('turtle')[0]; if (!m) return; const o = crossing(.5, 4, 4, .2), T = 40, t0 = uT.value; m.visible = true; acts.push({ k: 'turtle', m: [m], tick(t) { const u = (t - t0) / T; if (u > 1) return false; const [r, f, yaw] = path(o, u), U = m.material.uniforms; const br = ss(.42, .5, u) * (1 - ss(.58, .68, u)); U.uPh.value = t * 2.2; U.uSw.value = .75; U.uFade.value = ss(0, .08, u) * (1 - ss(.92, 1, u)); put(m, r, f, -1.1 + br * 1.02, yaw, -.12 * br, Math.sin(t * 1.1) * .08, 1.9); if (br > .9 && t - (this.g || 0) > 1.4) { this.g = t; ripple(m.position.x, m.position.z, 1.6 * st.s); } this.at = m.position; return true; } }); return m; },
-    dolphin() { const ms = free('dolphin'); if (ms.length < 3) return; const far = st.k !== 'reef', o = crossing(far ? .8 : .85, 4, 3, far ? .5 : .28), v = 5.2, len = st.L * 1.7, T = len / v, t0 = uT.value;
+    dolphin() { const ms = free('dolphin'); if (ms.length < 3) return; const far = st.k !== 'reef', o = crossing(far ? .8 : .85, 4, 3, far ? .5 : .28), v = far ? 9 : 5.2, len = st.L * 1.7, T = len / v, t0 = uT.value;
       const N = ms.map((m, i) => { m.visible = true; return { m, dx: rr(-4.5, 4.5), dz: -i * 1.7 + rr(-1, 1), next: t0 + rr(1.4, 5) + i * .35, j: null, ph: R() * 6.28 }; });
-      const sc = far ? 2.1 : 1.7, trick = () => { const q = R(); return q < .34 ? 'arc' : q < .6 ? 'spin' : q < .76 ? 'flip' : q < .9 ? 'high' : 'pair'; };
+      const sc = far ? 3.6 : 1.7, trick = () => { const q = R(); return q < .34 ? 'arc' : q < .6 ? 'spin' : q < .76 ? 'flip' : q < .9 ? 'high' : 'pair'; };
       acts.push({ k: 'dolphin', m: ms, tick(t, dt) { const u = (t - t0) / T; if (u > 1) return false; const [r, f, yaw] = path(o, u), c = Math.cos(yaw), s = Math.sin(yaw); let best = null;
           N.forEach((n, i) => { const U = n.m.material.uniforms; let y = -.62 + Math.sin(t * 1.5 + n.ph) * .3, p = -Math.cos(t * 1.5 + n.ph) * .16, rl = 0, yw = yaw, dz = n.dz, dx = n.dx;
             if (!n.j && t > n.next && u > .06 && u < .9) { const k = trick(), vy = (k === 'high' ? 8.2 : k === 'flip' ? 7.4 : k === 'spin' ? 6.9 : 5.6) * rr(.92, 1.08); n.j = { k, t, vy, D: 2 * vy / 9.81 * 1.18, in: false, out: false, dir: R() < .5 ? -1 : 1 }; if (k === 'pair' && N[i + 1] && !N[i + 1].j) { N[i + 1].j = { ...n.j, t: t + .06 }; N[i + 1].dx = n.dx + .9; N[i + 1].dz = n.dz; } }

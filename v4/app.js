@@ -7,12 +7,12 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js?v=1798543911';
-import {createWeather} from './js/weather.js?v=1798543911';
-import {createLife,NAMES} from './js/life.js?v=1798543911';
-import {createAir,BOATS} from './js/air.js?v=1798543911';
-import {createSound} from './js/sound.js?v=1798543911';
-import {setupText,scramble} from './js/motion.js?v=1798543911';
+import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js?v=1798544007';
+import {createWeather} from './js/weather.js?v=1798544007';
+import {createLife,NAMES} from './js/life.js?v=1798544007';
+import {createAir,BOATS} from './js/air.js?v=1798544007';
+import {createSound} from './js/sound.js?v=1798544007';
+import {setupText,scramble} from './js/motion.js?v=1798544007';
 setupText();
 try{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -935,7 +935,7 @@ let skH=null;const skyHeading=rdt=>{let az;if(SKY.e>-7)az=Math.atan2(SUNT.x,-SUN
 const wO={x:0,z:0,set:false};
 const waterFrame=()=>{const c=camera.position;water.position.set(c.x,0,c.z);if(!wO.set||Math.hypot(c.x-wO.x,c.z-wO.z)>7){wO.x=c.x;wO.z=c.z;wO.set=true;LIFE4.setOrigin(wO.x,wO.z)}waterU.uCamO.value.set(c.x-wO.x,c.z-wO.z)};
 const sF=V(0,0,0);const stageFor=(uu,t)=>{const c=Math.round(uu);if(c===C_REEF){const S=STG.reef;waterU.uSt.value.set(S.c.x,S.c.z,.42);sF.copy(camT).sub(camera.position).setY(0).normalize();LIFE4.setStage(true,'reef',S.c.x+S.f.x*.008,S.c.z+S.f.z*.008,S.f.x,S.f.z,34)}
- else if(c===C_SKY){waterU.uSt.value.set(1e5,1e5,1);sF.copy(camT).sub(camera.position).setY(0).normalize();LIFE4.setStage(true,'sky',camT.x+sF.x*-.02,camT.z+sF.z*-.02,sF.x,sF.z,74)}
+ else if(c===C_SKY){waterU.uSt.value.set(1e5,1e5,1);sF.copy(camT).sub(camera.position).setY(0).normalize();LIFE4.setStage(true,'sky',camT.x+sF.x*.07,camT.z+sF.z*.07,sF.x,sF.z,120)}
  else{if(Math.abs(uu-C_REEF)>.9)waterU.uSt.value.set(1e5,1e5,1);LIFE4.setStage(false);if(LIFE4.acts.length)LIFE4.clear()}
  lowK=1-clamp((camera.position.distanceTo(camT)-2.2)/2.5);{const y=-.0192*lowK;sandI.position.y=vegI.position.y=palmI.position.y=y;const pl=oScene.getObjectByName('placeLights');if(pl)pl.position.y=y}PALMS.value=lerp(.3,1,clamp((camera.position.distanceTo(camT)-1.6)/3.5));
  boats.forEach(b=>{b.nav.visible=NIGHT.value>.3;b.nav.scale.setScalar(clamp(camera.position.distanceTo(b.g.position)*.6,.6,3))})};
