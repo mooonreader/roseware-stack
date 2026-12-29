@@ -7,12 +7,12 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js?v=1798543694';
-import {createWeather} from './js/weather.js?v=1798543694';
-import {createLife,NAMES} from './js/life.js?v=1798543694';
-import {createAir,BOATS} from './js/air.js?v=1798543694';
-import {createSound} from './js/sound.js?v=1798543694';
-import {setupText,scramble} from './js/motion.js?v=1798543694';
+import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js?v=1798543911';
+import {createWeather} from './js/weather.js?v=1798543911';
+import {createLife,NAMES} from './js/life.js?v=1798543911';
+import {createAir,BOATS} from './js/air.js?v=1798543911';
+import {createSound} from './js/sound.js?v=1798543911';
+import {setupText,scramble} from './js/motion.js?v=1798543911';
 setupText();
 try{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -990,7 +990,7 @@ const ss=x=>x*x*(3-2*x);
 exTap=()=>{if(Math.abs(curU-C_FIND)>.5)return;const h=ray.intersectObjects(hits,false);if(h.length)pickAtoll(h[0].object.userData.k)};
 const loop=now=>{requestAnimationFrame(loop);const rdt=Math.min((now-last)/1000,.25),dt=Math.min(rdt,.05);last=now;const t=uT.value+=dt;
  if(started&&introT<1)introT=Math.min(1,introT+rdt/2.8);
- const p=progU()/(N-1);sp=Math.abs(p-sp)<1e-5?p:damp(sp,p,RM?30:6.5,rdt);perfTick(rdt);
+ const p=(window.__v4.peek??progU())/(N-1);sp=Math.abs(p-sp)<1e-5?p:damp(sp,p,RM?30:6.5,rdt);perfTick(rdt);
  jumpK=damp(jumpK,jumpOn?1:0,9,rdt);const u=sp*(N-1),i=Math.min(Math.floor(u),N-2),e=dw(u-i),uu=lerp(i+e,u,jumpK),W=innerWidth,H=innerHeight;
  let sx=0,sy=0,fade=0;const ocean=uu>=C_DIG+.5;
  if(ocean!==(mode===1)){mode=ocean?1:0;document.body.classList.toggle('ocean',ocean);fin.uniforms.uGr.value=ocean?.016:.045;fin.uniforms.uAb.value=ocean?.0012:.007;rp.scene=ocean?oScene:scene;camera.far=ocean?2600:500;bloom.threshold=ocean?.9:.92;bloom.strength=mobile?.55:.62;renderer.toneMappingExposure=1.05;hoverL=-1;exHover=-1;canvas.style.cursor='';if(!ocean)hideTags()}
