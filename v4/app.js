@@ -7,12 +7,12 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js?v=1798543256';
-import {createWeather} from './js/weather.js?v=1798543256';
-import {createLife,NAMES} from './js/life.js?v=1798543256';
-import {createAir,BOATS} from './js/air.js?v=1798543256';
-import {createSound} from './js/sound.js?v=1798543256';
-import {setupText,scramble} from './js/motion.js?v=1798543256';
+import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js?v=1798543358';
+import {createWeather} from './js/weather.js?v=1798543358';
+import {createLife,NAMES} from './js/life.js?v=1798543358';
+import {createAir,BOATS} from './js/air.js?v=1798543358';
+import {createSound} from './js/sound.js?v=1798543358';
+import {setupText,scramble} from './js/motion.js?v=1798543358';
 setupText();
 try{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -228,7 +228,9 @@ if(LG){const tex=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBC
 /* ---------- post ---------- */
 const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType,samples:TIER>1?4:0}));composer.setPixelRatio(DPR);
 const rp=new RenderPass(scene,camera);composer.addPass(rp);
-const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.62,.42,.92);composer.addPass(bloom);
+const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.62,.42,.92);
+/* no invalid pixel may reach the glow pass, where it would spread */
+composer.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:VS,fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);bool bad=!(c.r>=0.&&c.r<1e4)||!(c.g>=0.&&c.g<1e4)||!(c.b>=0.&&c.b<1e4);gl_FragColor=bad?vec4(0.,0.,0.,1.):vec4(min(c.rgb,vec3(60.)),1.);}'}));composer.addPass(bloom);
 composer.addPass(new OutputPass());
 const fin=new ShaderPass({uniforms:{tDiffuse:{value:null},uT,uF:{value:0},uK:{value:0},uAb:{value:.007},uGr:{value:.05},uR:{value:new THREE.Vector2(1,1)}},vertexShader:VS,
  fragmentShader:`uniform sampler2D tDiffuse;uniform float uT,uF,uAb,uK,uGr;uniform vec2 uR;varying vec2 vUv;${HASH}
@@ -915,7 +917,7 @@ const initReal=D=>{const r=REGION.find(q=>q.name==='male');if(!r)return;
    for(let k=0;k<26;k++){const o=230+Math.random()*560,x=X+(Math.random()<.5?-1:1)*(2.6+Math.random()*2.4);qd(K,x-.5,e+s*o,x+.5,e+s*(o+90+Math.random()*190))}}
   for(const g of [-1,1])qd(W,X+g*21.4,-2620,X+g*22.6,690);
   (D.regions.male.rw||[]).forEach(a=>{if(a[0]!=='taxiway')return;for(let i=2;i+3<a.length;i+=2){const x0=a[i],y0=a[i+1],x1=a[i+2],y1=a[i+3],L=Math.hypot(x1-x0,y1-y0)||1,nx=-(y1-y0)/L*.9,ny=(x1-x0)/L*.9,p=[[x0+nx,y0+ny],[x1+nx,y1+ny],[x1-nx,y1-ny],[x0-nx,y0-ny]].map(q=>AIR.toW(...q));for(const j of [0,1,2,0,2,3])Y.push(p[j].x,0,p[j].z)}});
-  const mk=(A,m)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));const o=new THREE.Mesh(g,m);o.position.y=yy;o.renderOrder=2;oScene.add(o)},P=(c,o)=>new THREE.MeshLambertMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false,emissive:c,emissiveIntensity:.06,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
+  const mk=(A,m)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));{const n=new Float32Array(A.length);for(let i=1;i<n.length;i+=3)n[i]=1;g.setAttribute('normal',new THREE.BufferAttribute(n,3))}const o=new THREE.Mesh(g,m);o.position.y=yy;o.renderOrder=2;oScene.add(o)},P=(c,o)=>new THREE.MeshLambertMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false,emissive:c,emissiveIntensity:.06,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
   mk(K,P(0x050506,.35));mk(W,P(0xf4f4f2,.92));mk(Y,P(0xe0a818,.85));
   ['36','18'].forEach((t,i)=>{const c=document.createElement('canvas');c.width=128;c.height=96;const g=c.getContext('2d');g.fillStyle='#fff';g.font='700 92px Inter,Arial,sans-serif';g.textAlign='center';g.fillText(t,64,80);const m=P(0xffffff,.92);m.map=new THREE.CanvasTexture(c);const q=new THREE.Mesh(new THREE.PlaneGeometry(26*U1M,26*U1M),m);q.rotation.x=-Math.PI/2;q.rotation.z=i?Math.PI:0;q.position.copy(AIR.toW(4830,i?620:-2550)).setY(yy);q.renderOrder=2;oScene.add(q)})}
  const h=r.LLo(4.17203,73.51014),H=V(h[0],TOP,h[1]);
@@ -935,7 +937,7 @@ const waterFrame=()=>{const c=camera.position;water.position.set(c.x,0,c.z);if(!
 const sF=V(0,0,0);const stageFor=(uu,t)=>{const c=Math.round(uu);if(c===C_REEF){const S=STG.reef;waterU.uSt.value.set(S.c.x,S.c.z,.42);sF.copy(camT).sub(camera.position).setY(0).normalize();LIFE4.setStage(true,'reef',S.c.x+S.f.x*.008,S.c.z+S.f.z*.008,S.f.x,S.f.z,34)}
  else if(c===C_SKY){waterU.uSt.value.set(1e5,1e5,1);sF.copy(camT).sub(camera.position).setY(0).normalize();LIFE4.setStage(true,'sky',camT.x+sF.x*-.02,camT.z+sF.z*-.02,sF.x,sF.z,74)}
  else{if(Math.abs(uu-C_REEF)>.9)waterU.uSt.value.set(1e5,1e5,1);LIFE4.setStage(false);if(LIFE4.acts.length)LIFE4.clear()}
- lowK=1-clamp((camera.position.distanceTo(camT)-2.2)/2.5);PALMS.value=lerp(.3,1,clamp((camera.position.distanceTo(camT)-1.6)/3.5));
+ lowK=1-clamp((camera.position.distanceTo(camT)-2.2)/2.5);{const y=-.0192*lowK;sandI.position.y=vegI.position.y=palmI.position.y=y;const pl=oScene.getObjectByName('placeLights');if(pl)pl.position.y=y}PALMS.value=lerp(.3,1,clamp((camera.position.distanceTo(camT)-1.6)/3.5));
  boats.forEach(b=>{b.nav.visible=NIGHT.value>.3;b.nav.scale.setScalar(clamp(camera.position.distanceTo(b.g.position)*.6,.6,3))})};
 /* redhan follows the cursor over dark water */
 const gT={x:1e9,z:0,t:0};const glowTrail=(x,z,dist,t,tap)=>{if(NIGHT.value<.25)return;const s=dist*.026;const d=Math.hypot(x-gT.x,z-gT.z);if(tap){for(let q=0;q<7;q++){const a=q*.9;LIFE4.stamp(x+Math.cos(a)*s*q*.32,z+Math.sin(a)*s*q*.32,s*(1.1+q*.1),0,3.4,1.3)}gT.x=x;gT.z=z;gT.t=t;return}
@@ -991,7 +993,7 @@ const loop=now=>{requestAnimationFrame(loop);const rdt=Math.min((now-last)/1000,
  const p=progU()/(N-1);sp=Math.abs(p-sp)<1e-5?p:damp(sp,p,RM?30:6.5,rdt);perfTick(rdt);
  jumpK=damp(jumpK,jumpOn?1:0,9,rdt);const u=sp*(N-1),i=Math.min(Math.floor(u),N-2),e=dw(u-i),uu=lerp(i+e,u,jumpK),W=innerWidth,H=innerHeight;
  let sx=0,sy=0,fade=0;const ocean=uu>=C_DIG+.5;
- if(ocean!==(mode===1)){mode=ocean?1:0;document.body.classList.toggle('ocean',ocean);fin.uniforms.uGr.value=ocean?.016:.045;fin.uniforms.uAb.value=ocean?.0035:.007;rp.scene=ocean?oScene:scene;camera.far=ocean?2600:500;bloom.threshold=ocean?.9:.92;bloom.strength=mobile?.55:.62;renderer.toneMappingExposure=1.05;hoverL=-1;exHover=-1;canvas.style.cursor='';if(!ocean)hideTags()}
+ if(ocean!==(mode===1)){mode=ocean?1:0;document.body.classList.toggle('ocean',ocean);fin.uniforms.uGr.value=ocean?.016:.045;fin.uniforms.uAb.value=ocean?.0012:.007;rp.scene=ocean?oScene:scene;camera.far=ocean?2600:500;bloom.threshold=ocean?.9:.92;bloom.strength=mobile?.55:.62;renderer.toneMappingExposure=1.05;hoverL=-1;exHover=-1;canvas.style.cursor='';if(!ocean)hideTags()}
  if(!ocean){
   const us=Math.min(uu,C_DIG),si=Math.min(Math.floor(us),C_DIG-1),se=us-si,A=KF[si],B=KF[si+1];
   posC.getPoint(us/C_DIG,camP);tgtC.getPoint(us/C_DIG,camT);
