@@ -190,6 +190,7 @@ body.ocean .osmattr{opacity:1;visibility:visible;transition:opacity .6s}
 #sight.on{opacity:1;visibility:visible;transform:none;transition:opacity .5s,transform .9s cubic-bezier(.16,1.2,.3,1)}#sight i{width:8px;height:8px;border-radius:50%;background:#5fe0ff;box-shadow:0 0 12px #38c8ff}#sight[data-k=shark] i{background:var(--red2);box-shadow:0 0 12px var(--red2)}#sight b{font-weight:600}#sight span{color:var(--mute)}#sight em{font-style:normal;font-size:12px;color:#ffb084}
 .osmattr{max-width:250px;text-align:right;line-height:1.35;bottom:calc(20px + env(safe-area-inset-bottom))}
 body.ocean .b,body.ocean .pbr small,body.ocean .aw span,body.ocean .fine{color:#dcd4d6}body.ocean .chap{text-shadow:0 1px 22px rgba(8,4,6,.6)}body.ocean .k{color:#ff9d8f}@media(min-width:761px){body.ocean .chap::before{inset:-100vh -12vw;background:linear-gradient(90deg,rgba(8,6,10,.62),rgba(8,6,10,.46) 45%,rgba(8,6,10,0));inset:-100vh -16vw -100vh -14vw}body.ocean .chap[data-side=right]::before{background:linear-gradient(270deg,rgba(8,6,10,.62),rgba(8,6,10,.46) 45%,rgba(8,6,10,0));inset:-100vh -14vw -100vh -16vw}body.ocean .chap[data-side=bottom]::before{background:linear-gradient(0deg,rgba(8,6,10,.7),rgba(8,6,10,.42) 50%,rgba(8,6,10,0));inset:-12vh -60vw -40vh}}body.ocean .g .c{text-shadow:none}
+@media(max-width:760px){.osmattr{max-width:none;left:0;right:0;bottom:calc(3px + env(safe-area-inset-bottom));text-align:center;font-size:9px;line-height:1.2;white-space:nowrap}.osmattr .lx{display:none}}
 /* long tour: dots tighten on smaller windows */
 .dots button{width:18px}@media(max-width:1000px){.dots button{width:13px}}
 /* phones */
@@ -384,7 +385,7 @@ body.ocean .b,body.ocean .pbr small,body.ocean .aw span,body.ocean .fine{color:#
 <h4>Weather</h4><div class="sg"><button data-wx="live" class="on">Live</button><button data-wx="clear">Clear</button><button data-wx="cloudy">Cloudy</button><button data-wx="rain">Rain</button><button data-wx="storm">Storm</button></div>
 <h4>Seen so far</h4><p id="slog"></p></div></div>
 <div id="sight" role="status"></div>
-<div class="osmattr">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · Imagery: modified <a href="https://dataspace.copernicus.eu/">Copernicus Sentinel</a> data · Weather: <a href="https://open-meteo.com/">Open-Meteo</a></div>
+<div class="osmattr"><span class="lx">Map data </span>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <span class="lx">Imagery: </span>modified <a href="https://dataspace.copernicus.eu/">Copernicus Sentinel</a> data · <span class="lx">Weather: </span><a href="https://open-meteo.com/">Open-Meteo</a></div>
 <div id="tags"></div>
 <div id="scroller"></div>
 <div id="lost" role="alert"><p>The 3D view was paused by your device.</p><button class="btn" onclick="location.reload()">Reload</button></div>
@@ -406,6 +407,6 @@ body.ocean .b,body.ocean .pbr small,body.ocean .aw span,body.ocean .fine{color:#
 })();
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="app.js?v=1798544185"></script>
+<script type="module" src="app.js?v=1798544264"></script>
 </body>
 </html>
