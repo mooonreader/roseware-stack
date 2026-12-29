@@ -1,6 +1,6 @@
 /* Live weather over Malé (Open-Meteo), plus rain, lightning and the real star field. */
 import * as THREE from 'three';
-import { SKYF } from './glsl.js?v=1798544007';
+import { SKYF } from './glsl.js?v=1798544185';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const damp = (a, b, l, dt) => a + (b - a) * (1 - Math.exp(-l * dt));
@@ -44,9 +44,9 @@ export const createWeather = ({ scene, uT, TIER, RM }) => {
   const rain = new THREE.LineSegments(rg, new THREE.ShaderMaterial({ uniforms: RU, transparent: true, depthWrite: false,
     vertexShader: `attribute float aE;uniform float uT,uS,uR;uniform vec2 uWd;varying float vA;
     void main(){vec3 b=position;float sp=1.5+.5*fract(b.x*17.3+b.z*7.);vec3 q=fract(b+vec3(uWd.x*uT*.5,-uT*sp,uWd.y*uT*.5))-.5;q.x+=0.;
-     vec3 vel=normalize(vec3(uWd.x*.5,-sp,uWd.y*.5));q-=vel*aE*.045;vec4 v=vec4(mat3(viewMatrix)*(q*uS),1.);
+     vec3 vel=normalize(vec3(uWd.x*.5,-sp,uWd.y*.5));q-=vel*aE*.075;vec4 v=vec4(mat3(viewMatrix)*(q*uS),1.);
      vA=(1.-aE*.9)*step(fract(b.y*13.7+b.x*3.1),uR)*smoothstep(.5,.3,length(q))*smoothstep(.04,.12,length(q));gl_Position=projectionMatrix*v;}`,
-    fragmentShader: 'uniform vec3 uC;varying float vA;void main(){gl_FragColor=vec4(uC,vA*.34);}' }));
+    fragmentShader: 'uniform vec3 uC;varying float vA;void main(){gl_FragColor=vec4(uC*1.25,vA*.62);}' }));
   rain.frustumCulled = false; rain.renderOrder = 30; scene.add(rain);
 
   /* ---- lightning: a branching bolt far out, a flash inside the cloud, thunder a moment later ---- */

@@ -7,12 +7,12 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js?v=1798544007';
-import {createWeather} from './js/weather.js?v=1798544007';
-import {createLife,NAMES} from './js/life.js?v=1798544007';
-import {createAir,BOATS} from './js/air.js?v=1798544007';
-import {createSound} from './js/sound.js?v=1798544007';
-import {setupText,scramble} from './js/motion.js?v=1798544007';
+import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js?v=1798544185';
+import {createWeather} from './js/weather.js?v=1798544185';
+import {createLife,NAMES} from './js/life.js?v=1798544185';
+import {createAir,BOATS} from './js/air.js?v=1798544185';
+import {createSound} from './js/sound.js?v=1798544185';
+import {setupText,scramble} from './js/motion.js?v=1798544185';
 setupText();
 try{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -461,12 +461,13 @@ const water=new THREE.Mesh(new THREE.PlaneGeometry(3600,3600),new THREE.ShaderMa
   float px=max(length(dFdx(rel)),length(dFdy(rel)));
   vec2 uv=(p-uB.xy)/uB.zw;vec4 D=vec4(0.);if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.)D=textureLod(uD,uv,0.);float sh=D.r,fo=D.g;
   float sr=length(p-uSt.xy)/uSt.z,stg=smoothstep(1.,.35,sr+(vn2(lp*38.)-.5)*.35);sh=max(sh,stg*.86);
+  {float fr2=smoothstep(12.,60.,dist)*smoothstep(.03,.2,sh)*smoothstep(1.02,.7,sh);if(fr2>0.){float n1=fbm3(p*.42+3.),n2=vn2(p*1.7);sh=clamp(sh*(1.+fr2*((n1-.5)*1.5+(n2-.5)*.35))-fr2*.05,0.,1.);}}
   float nr=smoothstep(90.,3.,dist),md=smoothstep(600.,20.,dist);
   vec3 sl=seaSlope(lp,px,uT);vec2 g=sl.xy*(1.-sh*.35);
   float rg=0.;for(int i=0;i<8;i++){vec4 r=uRp[i];float age=uT-r.z;if(age<0.||age>2.6)continue;vec2 dp=p-r.xy;float rr=length(dp),sc=r.w,R0=age*sc*1.1,x=(rr-R0)/sc;
    float env=exp(-x*x*9.)*exp(-age*1.7)*smoothstep(0.,.15,age);g+=dp/(rr+1e-4)*sin(x*26.)*env*.09;rg+=env*(.5+.5*sin(x*26.));}
   /* rain rings */
-  if(uRain>.02){float fd=smoothstep(.0011,.00025,px)*uRain;if(fd>0.)for(int k=0;k<2;k++){vec2 q=lp*(k==0?620.:930.)+float(k)*17.,c=floor(q);float hh=h21(c+float(k)*9.),ph=fract(uT*(.9+hh*.6)+hh*7.);vec2 o=vec2(h21(c+floor(uT*(.9+hh*.6)+hh*7.)*.37),h21(c+3.))*.5+.25,dv=fract(q)-o;float r=length(dv),w=sin((r-ph*.42)*70.)*smoothstep(.09,.0,abs(r-ph*.42))*(1.-ph);g+=dv/(r+.01)*w*.55*fd*step(hh,.25+uRain*.75);}}
+  if(uRain>.02){float fd=smoothstep(.0011,.00025,px)*uRain;if(fd>0.)for(int k=0;k<2;k++){vec2 q=lp*(k==0?620.:930.)+float(k)*17.,c=floor(q);float hh=h21(c+float(k)*9.),ph=fract(uT*(.9+hh*.6)+hh*7.);vec2 o=vec2(h21(c+floor(uT*(.9+hh*.6)+hh*7.)*.37),h21(c+3.))*.5+.25,dv=fract(q)-o;float r=length(dv),w=sin((r-ph*.42)*55.)*smoothstep(.1,.0,abs(r-ph*.42))*(1.-ph);g+=dv/(r+.05)*w*.26*fd*step(hh,.25+uRain*.75);}}
   vec3 N=normalize(vec3(-g.x,1.,-g.y));
   float fr=.02+.98*pow(1.-max(dot(N,V),0.),5.);fr*=1.-.25*smoothstep(0.,.02,sl.z);vec3 R=reflect(-V,N);R.y=abs(R.y)+.01;vec3 refl=sky(R);if(uCov>.05){vec4 ck=cloudAt(normalize(R),uL,0.);refl=mix(refl,mix(refl,ck.rgb,.5+.5*uCov),ck.a*(.35+.55*uCov));}
   float shad=1.-smoothstep(mix(.74,.3,uCov),mix(1.,.62,uCov),fbm3(p*.55+uDrift*14.))*.42*smoothstep(260.,20.,dist)*step(.0,uSun.y)*(1.-uCov*.6);
@@ -492,7 +493,7 @@ const water=new THREE.Mesh(new THREE.PlaneGeometry(3600,3600),new THREE.ShaderMa
   float rd=foam*uN*md;float tw=smoothstep(.55,.9,vn2(lp*mix(70.,900.,smoothstep(2.,.1,dist))+uT*1.4));col+=vec3(.015,.34,.95)*rd*(.55+1.7*tw);
   col+=vec3(.02,.3,.8)*uN*smoothstep(.16,.34,length(sl.xy))*tw*.1*smoothstep(1.2,.1,dist);
   float bz=max(dot(normalize(vec3(R.x,max(R.y,.05),R.z)),normalize(uBolt.xyz+1e-5)),0.);col+=vec3(.7,.78,1.)*uBolt.w*(pow(bz,14.)*.9+.03)*fr*2.;
-  float fg=(1.-exp(-dist*(.0007+uRain*.05*smoothstep(6.,0.,cameraPosition.y))))*(1.-smoothstep(.04,.45,V.y));vec3 hz=sky(normalize(vec3(-V.x,.012,-V.z)));col=mix(col,mix(hz*.8,uCs,uCov*.4),fg*.9);
+  float fg=(1.-exp(-dist*(.0007+uRain*.05*smoothstep(6.,0.,cameraPosition.y))))*(1.-smoothstep(.04,.45,V.y));vec3 hz=sky(normalize(vec3(-V.x,.012,-V.z)));col=mix(col,mix(hz*.8,uCs,uCov*.4),fg*.9);col=mix(col,sky(normalize(vec3(-V.x,max(-V.y,.0)+.004,-V.z))),smoothstep(700.,1700.,dist));
   gl_FragColor=vec4(col,1.);}`}));
 water.frustumCulled=false;
 water.rotation.x=-Math.PI/2;oScene.add(water);
@@ -506,7 +507,7 @@ let nv=0;ISL.forEach((s,j)=>{const P=wp(s.x,s.y);o3.position.copy(P);o3.rotation
  if(s.a<.14)return;const pop=POP.has(j);s.vh=pop?.0015:.016+Math.min(s.a,1.3)*.022;s.vi=nv;
  o3.position.y=pop?.025:.0235;o3.scale.set(s.a*(pop?.93:.8),s.vh,s.b*(pop?.9:.72));o3.updateMatrix();vegI.setMatrixAt(nv,o3.matrix);
  vegI.setColorAt(nv,pop?col3.setRGB(.62,.6,.56):col3.setHSL(.29+rnd()*.07,.68+rnd()*.15,.24+rnd()*.08));nv++});
-vegI.count=nv;oScene.add(sandI,vegI);
+vegI.count=nv;vegI.material.color.set(0xcfc6b4);oScene.add(sandI,vegI);
 /* palms */
 const merge=gs=>{const m=mergeGeometries(gs.map(g=>g.index?g.toNonIndexed():g));return m};
 const tint=(g,c)=>{const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c[0];a[i*3+1]=c[1];a[i*3+2]=c[2]}g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
@@ -617,7 +618,7 @@ const atSel=$('#atollSel'),ainfo=$('#ainfo');
 atSel.innerHTML='<option value="-1">Choose your atoll</option>'+AT.map((h,k)=>`<option value="${k}">${h[0]==='male'?'Malé (head office)':h[1]}</option>`).join('');
 const pickAtoll=k=>{exSel=k;atSel.value=String(k);if(k<0){ainfo.innerHTML='<p>Pick an atoll on the map or from the list to see how our engineers reach it.</p>';return}
  const h=AT[k],km=Math.round(hav(latOf(251.7),lonOf(204.1),latOf(h[3]),lonOf(h[2]))),pr=PROJ.filter(p=>p.at===h[0]);
- ainfo.innerHTML=`<h3>${h[0]==='male'?'Malé':h[1]}</h3>${h[0]==='male'?'<div class="km">HQ<small> head office</small></div><p>Our engineers are based here and on call.</p>':`<div class="km">≈${km}<small> km from Malé</small></div><p>All 8 services available, with on-site installation and long-term support.</p>`}${pr.length?`<p class="pp"><b>Delivered here:</b> ${pr.map(p=>p.n+' ('+p.y+')').join(', ')}</p>`:''}<a class="btn r mag" href="mailto:sales@rosewarecorp.com?subject=${encodeURIComponent('Site visit request: '+(h[0]==='male'?'Malé':h[1]))}">Request a site visit <span class="ar">→</span></a>`;
+ ainfo.innerHTML=`<h3>${h[0]==='male'?'Malé':h[1]}</h3>${h[0]==='male'?'<div class="km">HQ<small> head office</small></div><p>Our engineers are based here and on call.</p>':`<div class="km">≈${km}<small> km from Malé</small></div><p>All 11 solutions available, with on-site installation and long-term support.</p>`}${pr.length?`<p class="pp"><b>Delivered here:</b> ${pr.map(p=>p.n+' ('+p.y+')').join(', ')}</p>`:''}<a class="btn r mag" href="mailto:sales@rosewarecorp.com?subject=${encodeURIComponent('Site visit request: '+(h[0]==='male'?'Malé':h[1]))}">Request a site visit <span class="ar">→</span></a>`;
  if(h[0]!=='male'){planeK=k;planeT=0;trInit=false}};
 atSel.addEventListener('change',()=>pickAtoll(+atSel.value));$('#exReset').addEventListener('click',()=>pickAtoll(-1));pickAtoll(-1);
 /* ---------- real islands, bridges, buildings, streets and night lights. Map data © OpenStreetMap contributors (ODbL) ---------- */
