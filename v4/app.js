@@ -7,12 +7,12 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js?v=1798543358';
-import {createWeather} from './js/weather.js?v=1798543358';
-import {createLife,NAMES} from './js/life.js?v=1798543358';
-import {createAir,BOATS} from './js/air.js?v=1798543358';
-import {createSound} from './js/sound.js?v=1798543358';
-import {setupText,scramble} from './js/motion.js?v=1798543358';
+import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js?v=1798543449';
+import {createWeather} from './js/weather.js?v=1798543449';
+import {createLife,NAMES} from './js/life.js?v=1798543449';
+import {createAir,BOATS} from './js/air.js?v=1798543449';
+import {createSound} from './js/sound.js?v=1798543449';
+import {setupText,scramble} from './js/motion.js?v=1798543449';
 setupText();
 try{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -472,7 +472,7 @@ const water=new THREE.Mesh(new THREE.PlaneGeometry(3600,3600),new THREE.ShaderMa
   float shad=1.-smoothstep(mix(.74,.3,uCov),mix(1.,.62,uCov),fbm3(p*.55+uDrift*14.))*.42*smoothstep(260.,20.,dist)*step(.0,uSun.y)*(1.-uCov*.6);
   vec3 deep=vec3(.004,.022,.042),lag=vec3(.02,.27,.33),reefC=mix(vec3(.22,.72,.68),vec3(.15,.55,.52),clamp(uAmb-1.,0.,1.));
   vec3 wc=mix(deep,lag,smoothstep(.08,.5,sh));wc=mix(wc,reefC,smoothstep(.56,.98,sh));
-  vec4 sat=satAt(p);float shc=sh;sat.a*=smoothstep(.007,.06,sat.g+sat.b*.25)*(1.-stg);if(sat.a>0.){float shS=smoothstep(.015,.3,sat.g);wc=mix(wc,sat.rgb*vec3(.95,1.05,1.08)*mix(1.25,.95,clamp(uAmb-1.,0.,1.)),sat.a);shc=mix(sh,shS,sat.a);}
+  vec4 sat=satAt(p);{float l=dot(sat.rgb,vec3(.33)),sx=max(sat.r,max(sat.g,sat.b))-min(sat.r,min(sat.g,sat.b)),gy=1.-smoothstep(.02,.2,sx+max(0.,sat.b-sat.r)*.6);vec3 tq=mix(vec3(.02,.3,.4),vec3(.3,.86,.86),smoothstep(.02,.5,l))*(.35+l*1.1);sat.rgb=mix(sat.rgb,tq,clamp(gy*.9+smoothstep(.0,.12,sat.r-sat.b)*.6,0.,.92));}float shc=sh;sat.a*=smoothstep(.007,.06,sat.g+sat.b*.25)*(1.-stg);if(sat.a>0.){float shS=smoothstep(.015,.3,sat.g);wc=mix(wc,sat.rgb*vec3(.95,1.05,1.08)*mix(1.25,.95,clamp(uAmb-1.,0.,1.)),sat.a);shc=mix(sh,shS,sat.a);}
   float li=(.5+.5*max(dot(N,uL),0.)+.25)*uAmb*shad;wc*=li;
   /* close to shallow water you see through it: refracted sea bed, coral, sand ripples, caustics */
   float see=smoothstep(1.5,.3,dist)*smoothstep(.34,.6,shc);
@@ -691,7 +691,7 @@ const buildOSM=D=>{
    g.rotateX(-Math.PI/2);g.translate(0,TOP-.026,0);solid.add(new THREE.Mesh(g,[capM,sideM]));extra.push(P)});
   const AIRX=(()=>{const a=toW(4380,1100),b=toW(5050,-3300);return[a[0],b[0],a[1],b[1]]})();
   /* parks and fields */
-  if(R.green&&R.green.length){const gm=new THREE.MeshStandardMaterial({color:0x4f7e3c,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),gs=[];
+  if(R.green&&R.green.length){const gm=new THREE.MeshStandardMaterial({color:0x5b7440,roughness:.97,envMapIntensity:.25,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),gs=[];
    R.green.forEach(a=>{const P=ring(a);if(P.length<3)return;const g=new THREE.ShapeGeometry(new THREE.Shape(P.map(q=>new THREE.Vector2(q[0],-q[1]))));g.rotateX(-Math.PI/2);g.translate(0,TOP+.0005,0);gs.push(g.index?g.toNonIndexed():g);
     if(cfg.urban&&!(cenA(P)[0]>AIRX[0]&&cenA(P)[0]<AIRX[1]&&cenA(P)[1]>AIRX[2]&&cenA(P)[1]<AIRX[3])){const c=cenA(P),n=Math.min(60,Math.round(c[2]*9000));for(let q=0;q<n;q++){const x=c[0]+(rnd()-.5)*Math.sqrt(c[2])*1.4,z=c[1]+(rnd()-.5)*Math.sqrt(c[2])*1.4;if(pip(P,x,z))newPalms.push([x,z,.42+rnd()*.18])}}});
    if(gs.length){const mg=mergeGeometries(gs);if(mg)detail.add(new THREE.Mesh(mg,gm))}}
@@ -752,7 +752,7 @@ const buildOSM=D=>{
    if(pos.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();detail.add(new THREE.Mesh(g,am))}}
   /* runways */
   const rwLights=[];
-  if(R.rw&&R.rw.length){const am=new THREE.MeshStandardMaterial({color:0x2a2a2e,roughness:.85,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),dl=[],ps=[];
+  if(R.rw&&R.rw.length){const am=new THREE.MeshStandardMaterial({color:0x55565b,roughness:.92,envMapIntensity:.3,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),dl=[],ps=[];
    R.rw.forEach(a=>{if(a[0]==='runway'&&a[1]===60)return;const t=a[0],w=a[1]*M2U*(t==='runway'?1.15:1.6),P=ring(a.slice(2));if(P.length<2)return;
     if(t==='apron'&&P.length>3){const g=new THREE.ShapeGeometry(new THREE.Shape(P.map(q=>new THREE.Vector2(q[0],-q[1]))));g.rotateX(-Math.PI/2);g.translate(0,TOP+.0005,0);ps.push(g.index?g.toNonIndexed():g);return}
     const pos=[];for(let i=0;i+1<P.length;i++){const [x0,z0]=P[i],[x1,z1]=P[i+1],L=Math.hypot(x1-x0,z1-z0)||1,nx=-(z1-z0)/L*w/2,nz=(x1-x0)/L*w/2,y=TOP+.0006;pos.push(x0+nx,y,z0+nz,x1+nx,y,z1+nz,x1-nx,y,z1-nz,x0+nx,y,z0+nz,x1-nx,y,z1-nz,x0-nx,y,z0-nz);
