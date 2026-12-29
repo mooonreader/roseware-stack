@@ -7,12 +7,12 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js?v=1798544264';
-import {createWeather} from './js/weather.js?v=1798544264';
-import {createLife,NAMES} from './js/life.js?v=1798544264';
-import {createAir,BOATS} from './js/air.js?v=1798544264';
-import {createSound} from './js/sound.js?v=1798544264';
-import {setupText,scramble} from './js/motion.js?v=1798544264';
+import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js?v=1798544366';
+import {createWeather} from './js/weather.js?v=1798544366';
+import {createLife,NAMES} from './js/life.js?v=1798544366';
+import {createAir,BOATS} from './js/air.js?v=1798544366';
+import {createSound} from './js/sound.js?v=1798544366';
+import {setupText,scramble} from './js/motion.js?v=1798544366';
 setupText();
 try{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -380,7 +380,7 @@ const SKYF=SKYF4;
 const MWU={uGal:{value:WX.GAL},uMw:{value:0}};
 const skyMat=new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,
  vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:SKYF+MILKF+'uniform vec3 uKeyL;varying vec3 vD;void main(){vec3 d=normalize(vD),c=sky(d);if(uMw>.002&&d.y>0.)c+=milky(d);vec4 k=cloudAt(d,uKeyL,1.);c=mix(c,k.rgb,k.a);gl_FragColor=vec4(c,1.);}'});
+ fragmentShader:SKYF+MILKF+'uniform vec3 uKeyL;varying vec3 vD;void main(){vec3 d=normalize(vD);if(d.y>-.14)d.y=max(d.y,.004);vec3 c=sky(d);if(uMw>.002&&d.y>0.)c+=milky(d);vec4 k=cloudAt(d,uKeyL,1.);c=mix(c,k.rgb,k.a);gl_FragColor=vec4(c,1.);}'});
 Object.assign(skyMat.uniforms,MWU,{uKeyL:{value:KEY}});WX.addStars(skyU);
 const skyM=new THREE.Mesh(new THREE.SphereGeometry(1200,48,24),skyMat);skyM.frustumCulled=false;skyM.renderOrder=-1;oScene.add(skyM);
 const envS=new THREE.Scene();envS.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),skyMat));
