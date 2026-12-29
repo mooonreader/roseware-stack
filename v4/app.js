@@ -7,12 +7,12 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js?v=1798544366';
-import {createWeather} from './js/weather.js?v=1798544366';
-import {createLife,NAMES} from './js/life.js?v=1798544366';
-import {createAir,BOATS} from './js/air.js?v=1798544366';
-import {createSound} from './js/sound.js?v=1798544366';
-import {setupText,scramble} from './js/motion.js?v=1798544366';
+import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js?v=1798545048';
+import {createWeather} from './js/weather.js?v=1798545048';
+import {createLife,NAMES} from './js/life.js?v=1798545048';
+import {createAir,BOATS} from './js/air.js?v=1798545048';
+import {createSound} from './js/sound.js?v=1798545048';
+import {setupText,scramble} from './js/motion.js?v=1798545048';
 setupText();
 try{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -448,7 +448,11 @@ vec4 sat1(sampler2D t,vec4 b,vec4 c,float w,vec2 p){if(w<=0.)return vec4(0.);vec
 vec4 satAt(vec2 p){vec4 r=vec4(0.),a;a=sat1(uS0,uSB[0],uSC[0],uSW[0],p);r=mix(r,vec4(a.rgb,1.),a.a);a=sat1(uS1,uSB[1],uSC[1],uSW[1],p);r=mix(r,vec4(a.rgb,1.),a.a);
  a=sat1(uS2,uSB[2],uSC[2],uSW[2],p);r=mix(r,vec4(a.rgb,1.),a.a);a=sat1(uS3,uSB[3],uSC[3],uSW[3],p);r=mix(r,vec4(a.rgb,1.),a.a);return r;}`;
 const waterU={...skyU,uN:NIGHT,uCamO:{value:new THREE.Vector2()},uSt:{value:new THREE.Vector3(1e5,1e5,1)},...SATU,uT,uD:{value:dTex},uL:{value:KEY},uLC:LKEY,uAmb:AMB,uTint:TINT,uRp:{value:RIP},uB:{value:new THREE.Vector4(100-OX,-10-OZ,200,660)}};
-const water=new THREE.Mesh(new THREE.PlaneGeometry(3600,3600),new THREE.ShaderMaterial({uniforms:waterU,
+/* rings that grow outward from the eye: small triangles close by keep depth exact, so animals just under the surface always sort correctly */
+const seaGeo=(()=>{const SG=64,RN=72,p=[0,0,0],ix=[];for(let r=0;r<RN;r++){const R=.0015*Math.pow(1800/.0015,r/(RN-1));for(let q=0;q<SG;q++){const a=q/SG*Math.PI*2;p.push(Math.cos(a)*R,Math.sin(a)*R,0)}}
+ for(let q=0;q<SG;q++)ix.push(0,1+q,1+(q+1)%SG);for(let r=0;r<RN-1;r++)for(let q=0;q<SG;q++){const a=1+r*SG+q,b=1+r*SG+(q+1)%SG,c=a+SG,d=b+SG;ix.push(a,c,d,a,d,b)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);return g})();
+const water=new THREE.Mesh(seaGeo,new THREE.ShaderMaterial({uniforms:waterU,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:.5,polygonOffsetUnits:12,
  /* the plane rides with the camera and positions are rebuilt relative to the eye, so ripples a hand wide stay exact */
  vertexShader:'varying vec3 vR;void main(){vR=vec3(position.x,-cameraPosition.y,-position.y);gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*vR,1.);}',
  fragmentShader:SKYF+SATF+SEAF(TIER>1?13:10)+`uniform float uT,uAmb,uN,uRain;uniform sampler2D uD;uniform vec4 uB,uRp[8];uniform vec3 uL,uLC,uTint,uSt;varying vec3 vR;
@@ -947,7 +951,7 @@ const gT={x:1e9,z:0,t:0};const glowTrail=(x,z,dist,t,tap)=>{if(NIGHT.value<.25)r
 const lbT=V(0,0,0);const liveTags=(list,uu,t)=>{const near=c=>Math.abs(uu-c)<.4;
  if(near(C_AIR)&&AIR.ready){const p=AIR.lead;if(p&&p.g.visible)list.push(tagFor(p.g.position.clone().setY(p.g.position.y+.02),{app:'On approach · runway '+(p.n?'36':'18'),roll:'Touchdown',dep:'Departing'}[p.ph]||'','br'));const s=AIR.seas.find(q=>q.g.position.distanceTo(camera.position)<2.2&&q.fast>.2&&q.wet);if(s)list.push(tagFor(s.g.position.clone().setY(s.g.position.y+.012),'Seaplane · '+s.name,'br'))}
  if(near(C_CITY)&&HQM)list.push(tagFor(HQM.P.clone().setY(HQM.P.y+.17),'RoseWare · Buruzu Magu','hq'));
- if((near(C_REEF)||near(C_SKY))&&toastE.classList.contains('on')){const a=LIFE4.acts[LIFE4.acts.length-1];if(a&&a.at&&NAMES[a.k])list.push(tagFor(lbT.copy(a.at).setY(Math.max(0,a.at.y)+.0035).clone(),NAMES[a.k][0],'br'))}};
+ if((near(C_REEF)||near(C_SKY))&&toastE.classList.contains('on')){const a=LIFE4.acts[LIFE4.acts.length-1];if(a&&a.at&&NAMES[a.k])list.push(tagFor(lbT.copy(a.at).setY(Math.max(0,a.at.y)+.0016).clone(),NAMES[a.k][0],'br'))}};
 /* sky and weather controls */
 const tdE=$('#tod');tdE.querySelector('.tl').addEventListener('click',()=>{const o=tdE.classList.toggle('open');tdE.querySelector('.tl').setAttribute('aria-expanded',o)});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#tod')){tdE.classList.remove('open');tdE.querySelector('.tl').setAttribute('aria-expanded',false)}});

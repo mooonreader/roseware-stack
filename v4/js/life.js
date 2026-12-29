@@ -2,7 +2,7 @@
    projected on to the surface along the eye ray, so islands and boats still cover them correctly. */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { M2U } from './glsl.js?v=1798544366';
+import { M2U } from './glsl.js?v=1798545048';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, R = Math.random, rr = (a, b) => a + R() * (b - a);
 const ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -47,7 +47,7 @@ const manta = () => { const p = [], uv = [], ix = [], nu = 40, nv = 14;
   for (let s = 0; s < 2; s++) { const base = p.length / 3; for (let i = 0; i <= nu; i++) { const u = i / nu * 2 - 1, a = Math.abs(u), le = .92 - .16 * a - 1.02 * Math.pow(a, 2.6) - (a < .13 ? .1 * (1 - a / .13) : 0), te = -.95 + .62 * Math.pow(a, .85) - .52 * Math.pow(a, 6), zl = le, zt = Math.min(te, le - .02);
     for (let j = 0; j <= nv; j++) { const v = j / nv, z = lerp(zl, zt, v), th = .27 * Math.pow(1 - a, 1.5) * Math.sin(Math.pow(v, .62) * Math.PI) + .012 * (1 - a) * Math.sin(v * Math.PI) + .02 * Math.sin(v * Math.PI); p.push(u * 2.3, s ? -th * .6 : th, z); uv.push(u * .5 + .5, v); } }
     for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = base + i * (nv + 1) + j, b = a + nv + 1; s ? ix.push(a, a + 1, b, a + 1, b + 1, b) : ix.push(a, b, a + 1, a + 1, b, b + 1); } }
-  const wing = fin3(p, uv, ix, 0);
+  const wing = fin3(p, uv, ix, 0), pa = wing.attributes.aP.array; for (let i = pa.length / 2; i < pa.length; i++) pa[i] = .3; /* underside */
   return mergeGeometries([wing, ...both([[.2, 0, .86], [.24, -.03, 1.05], [.2, -.1, 1.2]], [[.36, 0, .8], [.36, -.02, 1.0], [.26, -.1, 1.19]], .03), fin([[.02, .04, -.8], [.012, .03, -1.6], [.004, .02, -2.5]], [[-.02, .04, -.8], [-.012, .03, -1.6], [-.004, .02, -2.5]], .012)]); };
 
 const turtle = () => mergeGeometries([
@@ -58,6 +58,8 @@ const turtle = () => mergeGeometries([
 
 const fishGeo = () => mergeGeometries([loft([[.5, .015, .02, .02, 0], [.4, .05, .09, .09, 0], [.15, .075, .16, .15, 0], [-.15, .055, .12, .11, 0], [-.38, .015, .035, .035, 0], [-.42, .01, .02, .02, 0]], 8, 1), fin([[0, .02, -.36], [0, .12, -.52], [0, .2, -.64]], [[0, 0, -.42], [0, .06, -.53], [0, .18, -.67]], .004), fin([[0, -.02, -.36], [0, -.12, -.52], [0, -.2, -.64]], [[0, 0, -.42], [0, -.06, -.53], [0, -.18, -.67]], .004)]);
 
+const flyer = () => mergeGeometries([fishGeo(), ...both([[.05, .03, .24], [.34, .08, .14], [.62, .1, -.08]], [[.05, .03, -.02], [.34, .08, -.06], [.6, .1, -.16]], .006), ...both([[.03, 0, -.12], [.18, .02, -.18], [.28, .02, -.27]], [[.03, 0, -.22], [.17, .02, -.26], [.27, .02, -.31]], .004)]);
+
 /* ---------- shared shader ---------- */
 const VCOMMON = (swim, inst) => `attribute float aP;uniform float uT,uSw,uPh,uWob;uniform vec3 uCam;varying vec2 vUv2;varying vec3 vN,vV;varying float vY,vPart,vK;${inst ? 'attribute vec4 aA,aB;uniform vec4 uSc;uniform vec3 uDirS;varying float vTone;' : ''}
  void main(){vec3 p=position,n=normal;vUv2=uv;vPart=aP;${swim}
@@ -65,7 +67,7 @@ const VCOMMON = (swim, inst) => `attribute float aP;uniform float uT,uSw,uPh,uWo
  vY=wy/${M2U.toExponential(6)};vec3 wv=(vec4(mv.xyz,0.)*viewMatrix).xyz;vV=-normalize(wv);
  vK=1.;vec4 c=projectionMatrix*mv;
  if(wy<0.){float k=uCam.y/(uCam.y-wy);vec3 s=mv.xyz*k;s.xy+=vec2(sin(uT*2.1+p.z*3.+vY*4.),cos(uT*1.7+p.x*3.))*uWob*(-s.z)*smoothstep(0.,1.2,-vY);
-  vec4 c2=projectionMatrix*vec4(s,1.);c=c2;c.z-=c.w*(4e-6+4e-5*k);vK=k;}
+  vec4 c2=projectionMatrix*vec4(s,1.);c=c2;c.z-=c.w*(4e-6+9e-4*max(0.,k-.86));vK=k;}
  gl_Position=c;}`;
 const FCOMMON = (pattern, inst) => `uniform float uT,uN,uAmb,uCov2,uFade,uClar;uniform vec3 uL,uLC2,uWater;varying vec2 vUv2;varying vec3 vN,vV;varying float vY,vPart,vK;${inst ? 'varying float vTone;' : ''}
  float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -75,9 +77,9 @@ const FCOMMON = (pattern, inst) => `uniform float uT,uN,uAmb,uCov2,uFade,uClar;u
   float ca=pow(abs(sin(vn(vUv2*vec2(26.,9.)+uT*.8)*6.283)),6.)*step(.02,dp)*smoothstep(.0,.6,N.y);
   vec3 lit=al*(uAmb*(.34+.3*N.y)+uLC2*nl*1.05*(1.-uCov2*.6)+vec3(.5,.9,.95)*ca*.3*(1.-uN)*(1.-uCov2));
   vec3 H=normalize(uL+V);float above=smoothstep(.12,-.05,dp);lit+=uLC2*pow(max(dot(N,H),0.),70.)*1.6*above*(1.-uCov2*.8);lit+=vec3(.5,.6,.7)*pow(1.-max(dot(N,V),0.),4.)*.4*uAmb*above;
-  float ab=1.-exp(-dp*uClar);vec3 c=mix(lit*mix(vec3(1.),vec3(.62,.95,1.),smoothstep(0.,1.,dp)),uWater*(.55+.45*uAmb),ab*.72);
+  float ab=1.-exp(-dp*uClar);vec3 c=mix(lit*mix(vec3(1.),vec3(.62,.95,1.),smoothstep(0.,1.,dp)),uWater*(.4+.3*uAmb),ab*.42);
   float rim=pow(1.-max(dot(N,V),0.),1.5);c+=vec3(.02,.32,.95)*uN*(rim*.6+.05+step(.86,vn(vUv2*vec2(90.,40.)+uT*2.))*.7)*smoothstep(.0,.4,dp);
-  float fr=.02+.98*pow(1.-max(V.y,0.),5.);float a=(1.-ab*.55)*mix(1.,1.-fr*.8,step(.001,dp))*uFade;a*=mix(1.,.72,uN);gl_FragColor=vec4(c,a);}`;
+  float fr=.02+.98*pow(1.-max(V.y,0.),5.);float a=(1.-ab*.32)*mix(1.,1.-fr*.8,step(.001,dp))*uFade;a*=mix(1.,.72,uN);gl_FragColor=vec4(c,a);}`;
 
 const PAT = {
   shark: `if(vPart<.5){float s=vUv2.x,an=abs(vUv2.y-.5)*2.;float top=smoothstep(.36,.5,an);
@@ -90,9 +92,10 @@ const PAT = {
    else{vec2 g=vUv2*vec2(5.,9.);float sp=smoothstep(.26,.16,length(fract(g)-.5));al=mix(vec3(.1,.145,.185),vec3(.7,.78,.77),sp*.75);}`,
   dolphin: `if(vPart<.5){float s=vUv2.x,an=abs(vUv2.y-.5)*2.;float cape=.62+.1*sin(s*5.+.6);vec3 dk=vec3(.085,.1,.125),md=vec3(.32,.36,.4),wh=vec3(.86,.84,.8);al=mix(wh,md,smoothstep(.3,.4,an));al=mix(al,dk,smoothstep(cape-.04,cape+.05,an));
     float eye=smoothstep(.02,.012,length(vec2((s-.27)*1.,(an-.5)*.35)));al*=1.-eye*.9;al=mix(al,dk,smoothstep(.02,.0,abs(an-.47+.25*(s-.27)))*step(.27,s)*step(s,.48)*.7);}else al=vec3(.09,.105,.13);`,
-  manta: `if(vPart<.5){float u=abs(vUv2.x-.5)*2.,v=vUv2.y;bool up=vN.y>0.;vec3 bk=vec3(.028,.034,.044);float sh=smoothstep(.1,.0,abs(v-.3-u*.32)-.07*(1.-u*1.5))*smoothstep(.62,.3,u)*smoothstep(.06,.14,u);
-    float tip=smoothstep(.93,1.,u);al=mix(bk,vec3(.74,.77,.78),clamp(sh*.8*(.7+.5*vn(vUv2*14.))+tip*.35,0.,1.));if(!up){float sp=smoothstep(.12,.05,abs(v-.62)+abs(u-.12)*.6)*step(.45,vn(vUv2*36.));al=mix(vec3(.85,.86,.85),bk,max(sp,smoothstep(.75,1.,v)*.7));}}else al=vec3(.03,.035,.045);`,
+  manta: `if(vPart<.5){if(vN.y<-.02)discard;float u=abs(vUv2.x-.5)*2.,v=vUv2.y;bool up=vPart<.15;vec3 bk=vec3(.028,.034,.044);float sh=smoothstep(.05,.0,abs(v-.27-u*.5)-.045*(1.-u*1.8))*smoothstep(.46,.26,u)*smoothstep(.07,.13,u);
+    float tip=smoothstep(.93,1.,u);al=mix(bk,vec3(.74,.77,.78),clamp(sh*.8*(.7+.5*vn(vUv2*14.))+tip*.2,0.,1.));if(!up){float sp=smoothstep(.12,.05,abs(v-.62)+abs(u-.12)*.6)*step(.45,vn(vUv2*36.));al=mix(vec3(.85,.86,.85),bk,max(sp,smoothstep(.75,1.,v)*.7));}}else al=vec3(.03,.035,.045);`,
   turtle: `if(vPart<.5){float an=vUv2.y;vec2 g=vec2(vUv2.x*5.5,an*13.);g.x+=.5*mod(floor(g.y),2.);vec2 c=abs(fract(g)-.5);float e=smoothstep(.36,.47,max(c.x,c.y*.95));al=mix(mix(vec3(.23,.15,.07),vec3(.42,.3,.13),vn(g*3.)),vec3(.6,.5,.28),e*.7);}else{float n=smoothstep(.45,.6,vn(vUv2*vec2(9.,12.)));al=mix(vec3(.62,.54,.34),vec3(.2,.15,.08),n);}`,
+  flyer: `float an=abs(vUv2.y-.5)*2.;al=vPart<.5?mix(vec3(.9,.95,1.),vec3(.06,.2,.46),smoothstep(.4,.6,an)):vec3(.62,.78,.92);al*=1.2;`,
   fish: `float an=abs(vUv2.y-.5)*2.;vec3 ca1=vTone<.5?vec3(.05,.3,.62):vTone<1.5?vec3(.86,.68,.12):vec3(.5,.62,.66);vec3 cb1=vTone<.5?vec3(.85,.78,.2):vTone<1.5?vec3(.92,.93,.9):vec3(.9,.95,.96);al=mix(cb1,ca1,smoothstep(.4,.62,an));if(vPart>.5)al=vTone<.5?vec3(.9,.8,.15):ca1;al*=1.25;`
 };
 const SWIM = {
@@ -105,7 +108,7 @@ const SWIM = {
 export const NAMES = { school: ['Fusilier school', 'Muguraan'], dolphin: ['Spinner dolphins', 'Koamas'], manta: ['Manta ray', 'En madi'], turtle: ['Sea turtle', 'Velaa'], eagle: ['Eagle rays', 'Madi'], shark: ['Whale shark', 'Fehurihi'], flying: ['Flying fish', ''] };
 
 export const createLife = ({ scene, uT, NIGHT, AMB, KEY, sunL, WU, RIP, TIER, RM, onSight }) => {
-  const COM = { uT, uN: NIGHT, uAmb: AMB, uCov2: WU.uCov, uL: { value: KEY }, uLC2: { value: new THREE.Color(1, 1, 1) }, uWater: { value: new THREE.Color(.03, .36, .42) }, uCam: { value: new THREE.Vector3() }, uClar: { value: .3 } };
+  const COM = { uT, uN: NIGHT, uAmb: AMB, uCov2: WU.uCov, uL: { value: KEY }, uLC2: { value: new THREE.Color(1, 1, 1) }, uWater: { value: new THREE.Color(.03, .36, .42) }, uCam: { value: new THREE.Vector3() }, uClar: { value: .24 } };
   const mat = (pat, swim, inst) => new THREE.ShaderMaterial({ uniforms: { ...COM, uSw: { value: 1 }, uPh: { value: 0 }, uFade: { value: 1 }, uWob: { value: .0014 }, uSc: { value: new THREE.Vector4() }, uDirS: { value: new THREE.Vector3(1, 0, 0) } }, vertexShader: VCOMMON(swim, inst), fragmentShader: FCOMMON(PAT[pat], inst), transparent: true, side: THREE.DoubleSide, depthWrite: true });
   const mk = (geo, pat, swim) => { const m = new THREE.Mesh(geo, mat(pat, SWIM[swim])); m.frustumCulled = false; m.renderOrder = 6; m.visible = false; m.rotation.order = 'YXZ'; scene.add(m); return m; };
 
@@ -144,8 +147,8 @@ export const createLife = ({ scene, uT, NIGHT, AMB, KEY, sunL, WU, RIP, TIER, RM
   let rq = 4; const ripple = (x, z, sc) => { RIP[rq].set(x, z, uT.value, sc); rq = rq === 7 ? 4 : rq + 1; };
 
   /* ---------- actors ---------- */
-  const gW = whaleShark(), gD = dolphin(), gM = manta(), gT = turtle(), gF = fishGeo();
-  const pool = { shark: [mk(gW, 'shark', 'lateral')], dolphin: [...Array(TIER > 1 ? 9 : 6)].map(() => mk(gD, 'dolphin', 'vertical')), manta: [0, 1, 2].map(() => mk(gM, 'manta', 'flap')), turtle: [0, 1].map(() => mk(gT, 'turtle', 'flip')) };
+  const gW = whaleShark(), gD = dolphin(), gM = manta(), gT = turtle(), gF = fishGeo(), gY = flyer();
+  const pool = { shark: [mk(gW, 'shark', 'lateral')], dolphin: [...Array(TIER > 1 ? 9 : 6)].map(() => mk(gD, 'dolphin', 'vertical')), manta: [0, 1, 2].map(() => mk(gM, 'manta', 'flap')), turtle: [0, 1].map(() => mk(gT, 'turtle', 'flip')), flying: [...Array(TIER > 1 ? 16 : 9)].map(() => mk(gY, 'flyer', 'vertical')) };
   /* cleaner fish that ride with the whale shark, and the schools, share one instanced shader. aA: offset xyz + phase, aB: size, school, tone, speed */
   const SCH = 4, FN = TIER > 1 ? 900 : 360, fa = new Float32Array(FN * 4), fb = new Float32Array(FN * 4), fg = new THREE.InstancedBufferGeometry(); fg.index = gF.index; ['position', 'normal', 'uv', 'aP'].forEach(k => fg.setAttribute(k, gF.attributes[k]));
   for (let i = 0; i < FN; i++) { const f = i / FN, s = f < .38 ? 0 : f < .62 ? 1 : f < .96 ? 2 : 3, a = R() * 6.28, r = Math.sqrt(R()); fa.set([Math.cos(a) * r, (R() - .5), Math.sin(a) * r, R() * 6.28], i * 4); fb.set([s === 2 ? .55 + R() * .2 : s === 3 ? .7 : .9 + R() * .5, s, s === 0 ? 0 : s === 1 ? 1 : 2, .7 + R() * .6], i * 4); }
@@ -178,12 +181,12 @@ export const createLife = ({ scene, uT, NIGHT, AMB, KEY, sunL, WU, RIP, TIER, RM
       acts.push({ k: 'shark', m: [m], T, tick(t, dt) { const u = (t - t0) / T; if (u > 1) return false; const [r, f, yaw] = path(o, u), y = -1.55 + 1.0 * ss(.22, up, u) * (1 - ss(up + .12, .86, u)); m.material.uniforms.uPh.value = -t * 1.7; m.material.uniforms.uSw.value = 1; m.material.uniforms.uFade.value = ss(0, .07, u) * (1 - ss(.93, 1, u)); put(m, r, f, y, yaw, Math.sin(t * .4) * .03, Math.sin(t * .5) * .05, 1.5);
           this.at = m.position; const S = sch[3]; S.v.set(m.position.x, y - .6, m.position.z, st.s * m.material.uniforms.uFade.value); S.d.set(Math.sin(yaw), Math.cos(yaw), 2.4, 4.2);
           if (y > -1.0 && t - la > .55) { la = t; ripple(m.position.x, m.position.z, 5 * st.s); W(r, f, tmp); stamp(tmp.x - Math.sin(yaw) * 4 * st.s, tmp.z - Math.cos(yaw) * 4 * st.s, 2.6 * st.s, 1, 3.4, .5); } if (NN() > .3 && t - (this.g || 0) > .2) { this.g = t; stamp(m.position.x - Math.sin(yaw) * rr(-3, 6) * st.s, m.position.z - Math.cos(yaw) * rr(-3, 6) * st.s, rr(1.6, 3) * st.s, 0, 3, .8); } return true; }, end() { sch[3].v.w = 0; } }); return m; },
-    manta(eagle) { const ms = free('manta').slice(0, eagle ? 3 : R() < .5 ? 2 : 1); if (!ms.length) return; const o = crossing(.9, 7, 5, .3), T = st.L * 1.8 / 2.6, t0 = uT.value, sc = eagle ? .7 : 1.35; ms.forEach((m, i) => { m.visible = true; m.userData.o = [i ? (i === 1 ? -3.6 : 3.4) : 0, i * -3.2, R() * 6]; });
+    manta(eagle) { const ms = free('manta').slice(0, eagle ? 3 : R() < .5 ? 2 : 1); if (!ms.length) return; const o = crossing(.9, 7, 5, .3), T = st.L * 1.8 / 2.6, t0 = uT.value, sc = eagle ? .95 : 1.55; ms.forEach((m, i) => { m.visible = true; m.userData.o = [i ? (i === 1 ? -3.6 : 3.4) : 0, i * -3.2, R() * 6]; });
       const roll = !eagle && R() < .45 ? rr(.4, .6) : 0;
       acts.push({ k: eagle ? 'eagle' : 'manta', m: ms, tick(t) { const u = (t - t0) / T; if (u > 1) return false; const [r, f, yaw] = path(o, u); ms.forEach((m, i) => { const q = m.userData.o, c = Math.cos(yaw), s = Math.sin(yaw), U = m.material.uniforms, l = roll ? ss(roll, roll + .16, u) : 0; U.uPh.value = t * (eagle ? 4.2 : 2.3) + q[2]; U.uSw.value = eagle ? .62 : .78; U.uFade.value = ss(0, .07, u) * (1 - ss(.93, 1, u)); W(r, f, tmp);
-            m.position.set(tmp.x + (q[0] * c + q[1] * s) * st.s, (-1.7 - i * .25 + Math.sin(t * .5 + q[2]) * .35 - Math.sin(l * Math.PI) * .3) * st.s, tmp.z + (-q[0] * s + q[1] * c) * st.s); m.rotation.set(-l * Math.PI * 2, yaw, Math.sin(t * .6 + q[2]) * .16); m.scale.setScalar(st.s * sc * (1 - i * .08));
+            m.position.set(tmp.x + (q[0] * c + q[1] * s) * st.s, (-1.35 - i * .2 + Math.sin(t * .5 + q[2]) * .35 - Math.sin(l * Math.PI) * .3) * st.s, tmp.z + (-q[0] * s + q[1] * c) * st.s); m.rotation.set(-l * Math.PI * 2, yaw, Math.sin(t * .6 + q[2]) * .16); m.scale.setScalar(st.s * sc * (1 - i * .08));
             if (NN() > .3 && t - (m.userData.g || 0) > .24) { m.userData.g = t; stamp(m.position.x + rr(-2, 2) * st.s, m.position.z + rr(-2, 2) * st.s, rr(1.2, 2.2) * st.s, 0, 2.6, .8); } }); this.at = ms[0].position; return true; } }); return ms[0]; },
-    turtle() { const m = free('turtle')[0]; if (!m) return; const o = crossing(.5, 4, 4, .2), T = 40, t0 = uT.value; m.visible = true; acts.push({ k: 'turtle', m: [m], tick(t) { const u = (t - t0) / T; if (u > 1) return false; const [r, f, yaw] = path(o, u), U = m.material.uniforms; const br = ss(.42, .5, u) * (1 - ss(.58, .68, u)); U.uPh.value = t * 2.2; U.uSw.value = .75; U.uFade.value = ss(0, .08, u) * (1 - ss(.92, 1, u)); put(m, r, f, -1.1 + br * 1.02, yaw, -.12 * br, Math.sin(t * 1.1) * .08, 1.9); if (br > .9 && t - (this.g || 0) > 1.4) { this.g = t; ripple(m.position.x, m.position.z, 1.6 * st.s); } this.at = m.position; return true; } }); return m; },
+    turtle() { const m = free('turtle')[0]; if (!m) return; const o = crossing(.5, 4, 4, .2), T = 40, t0 = uT.value; m.visible = true; acts.push({ k: 'turtle', m: [m], tick(t) { const u = (t - t0) / T; if (u > 1) return false; const [r, f, yaw] = path(o, u), U = m.material.uniforms; const br = ss(.42, .5, u) * (1 - ss(.58, .68, u)); U.uPh.value = t * 2.2; U.uSw.value = .75; U.uFade.value = ss(0, .08, u) * (1 - ss(.92, 1, u)); put(m, r, f, -1.1 + br * 1.02, yaw, -.12 * br, Math.sin(t * 1.1) * .08, 3.1); if (br > .9 && t - (this.g || 0) > 1.4) { this.g = t; ripple(m.position.x, m.position.z, 1.6 * st.s); } this.at = m.position; return true; } }); return m; },
     dolphin() { const ms = free('dolphin'); if (ms.length < 3) return; const far = st.k !== 'reef', o = crossing(far ? .8 : .85, 4, 3, far ? .5 : .28), v = far ? 9 : 5.2, len = st.L * 1.7, T = len / v, t0 = uT.value;
       const N = ms.map((m, i) => { m.visible = true; return { m, dx: rr(-4.5, 4.5), dz: -i * 1.7 + rr(-1, 1), next: t0 + rr(1.4, 5) + i * .35, j: null, ph: R() * 6.28 }; });
       const sc = far ? 3.6 : 1.7, trick = () => { const q = R(); return q < .34 ? 'arc' : q < .6 ? 'spin' : q < .76 ? 'flip' : q < .9 ? 'high' : 'pair'; };
@@ -197,9 +200,11 @@ export const createLife = ({ scene, uT, NIGHT, AMB, KEY, sunL, WU, RIP, TIER, RM
             U.uPh.value = -t * 9 + n.ph; U.uSw.value = n.j ? .55 : 1; U.uFade.value = ss(0, .06, u) * (1 - ss(.94, 1, u)); W(r, f, tmp); n.m.position.set(tmp.x + (dx * c + dz * s) * st.s * sc * .8, y * st.s * sc, tmp.z + (-dx * s + dz * c) * st.s * sc * .8); n.m.rotation.set(p, yw, rl); n.m.scale.setScalar(st.s * sc);
             if (NN() > .3 && !n.j && t - (n.g || 0) > .16) { n.g = t; stamp(n.m.position.x, n.m.position.z, rr(.5, .95) * st.s * sc, 0, 2, 1); } });
           this.at = (best || N[0]).m.position; return true; } }); return ms[0]; },
-    flying() { const n = 16, o = crossing(.5, 1, 2, .4), t0 = uT.value, T = 4.2; const F = [...Array(n)].map(() => ({ dx: rr(-4, 4), dz: rr(-6, 6), d: rr(0, 1.2), v: rr(2, 3.4), last: 0 })); const [r0, f0, yaw] = path(o, .5), c = Math.cos(yaw), s = Math.sin(yaw);
-      /* flying fish are drawn as skittering spray trails and glints, which is how they read from this height */
-      acts.push({ k: 'flying', m: [], at: new THREE.Vector3(), tick(t) { const a = t - t0; if (a > T) return false; F.forEach(q => { const b = a - q.d; if (b < 0 || b > 2.4) return; if (t - q.last > .1) { q.last = t; const z = q.dz + b * 11 - 12; W(r0, f0, tmp); const x = tmp.x + (q.dx * c + z * s) * st.s, zz = tmp.z + (-q.dx * s + z * c) * st.s; if (b < .5 || b > 1.9) { splash(x, zz, st.s, 3, 1.6, s, c); stamp(x, zz, .5 * st.s, 1, 1.4, .8); } } }); W(r0, f0, tmp); this.at.set(tmp.x, 0, tmp.z); return true; } }); return true; }
+    /* a startled school bursts out and glides on spread fins, skipping off the surface with the tail */
+    flying() { const ms = free('flying'); if (ms.length < 5) return; const o = crossing(.5, 1, 2, .3), t0 = uT.value, [r0, f0, yaw] = path(o, .42), c = Math.cos(yaw), s = Math.sin(yaw), at = new THREE.Vector3();
+      const F = ms.map(m => ({ m, dx: rr(-5, 5), dz: rr(-5, 5), d: rr(0, 1.5), v: rr(8.5, 11.5), h: rr(.7, 1.5), n: 2 + (R() * 2 | 0), T: rr(1.5, 2.1), last: 0, dr: rr(-.12, .12) }));
+      acts.push({ k: 'flying', m: ms, at, tick(t) { const a = t - t0; let on = false; F.forEach((q, i) => { const b = a - q.d, all = q.T * q.n, m = q.m; if (b < 0 || b > all) { m.visible = false; if (b < 0) on = true; return; } on = true; m.visible = true; const k = (b % q.T) / q.T, y = Math.pow(Math.sin(Math.PI * k), .55) * q.h * (1 - Math.floor(b / q.T) * .28), z = q.dz + b * q.v - 11, x = q.dx + b * q.v * q.dr; W(r0, f0, tmp); m.position.set(tmp.x + (x * c + z * s) * st.s, (y + .06) * st.s, tmp.z + (-x * s + z * c) * st.s); m.rotation.set(-.32 * Math.cos(Math.PI * k), yaw + q.dr, Math.sin(t * 5 + i) * .12); m.scale.setScalar(st.s * 1.9); m.material.uniforms.uSw.value = .1;
+          if ((k < .1 || k > .92) && t - q.last > .09) { q.last = t; splash(m.position.x, m.position.z, st.s * 1.3, 7, 2.4, s, c); stamp(m.position.x, m.position.z, .8 * st.s, 1, 1.8, .9); if (NN() > .2) stamp(m.position.x, m.position.z, 1.1 * st.s, 0, 2.2, 1); } if (!i) at.copy(m.position); }); return on; } }); return ms[0]; }
   };
 
   /* ---------- how often: schools nearly always, dolphins and mantas about once a minute, the whale shark every three minutes ---------- */
