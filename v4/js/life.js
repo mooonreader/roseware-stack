@@ -2,7 +2,7 @@
    projected on to the surface along the eye ray, so islands and boats still cover them correctly. */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { M2U } from './glsl.js?v=1798543449';
+import { M2U } from './glsl.js?v=1798543628';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, R = Math.random, rr = (a, b) => a + R() * (b - a);
 const ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -114,7 +114,7 @@ export const createLife = ({ scene, uT, NIGHT, AMB, KEY, sunL, WU, RIP, TIER, RM
   sg.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); sg.setIndex([0, 1, 2, 0, 2, 3]);
   const sA = new THREE.InstancedBufferAttribute(sa, 4), sB = new THREE.InstancedBufferAttribute(sb, 4); sA.setUsage(THREE.DynamicDrawUsage); sB.setUsage(THREE.DynamicDrawUsage); sg.setAttribute('aA', sA); sg.setAttribute('aB', sB); sg.instanceCount = SN;
   const org = new THREE.Vector2(), SU = { uT, uN: NIGHT, uAmb: AMB, uRel: { value: new THREE.Vector3() } };
-  const stampM = new THREE.Mesh(sg, new THREE.ShaderMaterial({ uniforms: SU, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+  const stampM = new THREE.Mesh(sg, new THREE.ShaderMaterial({ uniforms: SU, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     /* aA: x, z (from the local origin), size, birth. aB: kind (0 redhan, 1 foam), life, angle, strength */
     vertexShader: `attribute vec4 aA,aB;uniform float uT;uniform vec3 uRel;varying vec2 vQ;varying vec4 vI;varying float vG;void main(){float age=uT-aA.w,k=age/max(aB.y,.01);if(age<0.||k>1.||aB.y<0.){gl_Position=vec4(2.,2.,2.,1.);return;}
       float g=aB.x>.5?mix(.55,1.5,sqrt(k)):mix(.7,1.75,1.-pow(1.-k,2.));vec2 c=position.xy*aA.z*g;float ca=cos(aB.z),sn=sin(aB.z);vec3 rel=vec3(aA.x-uRel.x+c.x*ca-c.y*sn,-uRel.y+.00001+aA.z*.004,aA.y-uRel.z+c.x*sn+c.y*ca);

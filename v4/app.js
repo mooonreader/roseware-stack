@@ -7,12 +7,12 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js?v=1798543449';
-import {createWeather} from './js/weather.js?v=1798543449';
-import {createLife,NAMES} from './js/life.js?v=1798543449';
-import {createAir,BOATS} from './js/air.js?v=1798543449';
-import {createSound} from './js/sound.js?v=1798543449';
-import {setupText,scramble} from './js/motion.js?v=1798543449';
+import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js?v=1798543628';
+import {createWeather} from './js/weather.js?v=1798543628';
+import {createLife,NAMES} from './js/life.js?v=1798543628';
+import {createAir,BOATS} from './js/air.js?v=1798543628';
+import {createSound} from './js/sound.js?v=1798543628';
+import {setupText,scramble} from './js/motion.js?v=1798543628';
 setupText();
 try{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -485,7 +485,7 @@ const water=new THREE.Mesh(new THREE.PlaneGeometry(3600,3600),new THREE.ShaderMa
   wc+=vec3(.0,.16,.15)*max(0.,dot(g,-V.xz))*uAmb*1.4*(1.-uCov*.6);
   vec3 col=mix(wc,refl,fr*(1.-shc*.35*(1.-see)));
   vec3 H=normalize(uL+V);float nh=max(dot(N,H),0.);float ro=1./(1.+sl.z*900.);col+=uLC*(pow(nh,mix(260.,1400.,ro))*mix(7.,42.,ro)+pow(nh,90.)*.7)*(1.-sh*.35)*shad;col+=mix(uHor,vec3(1.),.4)*rg*.035*nr;
-  float fn=vn2(p*26.+vec2(uT*.9,uT*.3))*.6+vn2(lp*190.+uT*.5)*.4;float foam=smoothstep(.22,.8,fo*(.65+.7*fn))*(.75+.25*sin(uT*2.2+p.x*4.+p.y*3.));foam*=1.-stg;
+  float fn=vn2(p*26.+vec2(uT*.9,uT*.3))*.6+vn2(lp*190.+uT*.5)*.4;float foam=smoothstep(.22,.8,fo*(.65+.7*fn))*(.75+.25*sin(uT*2.2+p.x*4.+p.y*3.));foam*=(1.-stg)*smoothstep(.75,1.7,dist);
   float wcap=smoothstep(.34,.6,length(sl.xy)*(.55+.9*vn2(lp*210.-uT*.7)))*smoothstep(.75,1.4,uWindS)*smoothstep(3.,.2,dist);foam=max(foam,wcap*.8);
   col=mix(col,vec3(1.,.95,.92)*.95*clamp(uAmb*.6+.05,.1,1.)*mix(1.,shad,.6),clamp(foam*.9*md,0.,1.));
   /* redhan: plankton lighting up in the surf at night */
