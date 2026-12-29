@@ -1,6 +1,6 @@
 /* Live weather over Malé (Open-Meteo), plus rain, lightning and the real star field. */
 import * as THREE from 'three';
-import { SKYF } from './glsl.js?v=1798543628';
+import { SKYF } from './glsl.js?v=1798543694';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const damp = (a, b, l, dt) => a + (b - a) * (1 - Math.exp(-l * dt));

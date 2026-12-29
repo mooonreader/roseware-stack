@@ -7,12 +7,12 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js?v=1798543628';
-import {createWeather} from './js/weather.js?v=1798543628';
-import {createLife,NAMES} from './js/life.js?v=1798543628';
-import {createAir,BOATS} from './js/air.js?v=1798543628';
-import {createSound} from './js/sound.js?v=1798543628';
-import {setupText,scramble} from './js/motion.js?v=1798543628';
+import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js?v=1798543694';
+import {createWeather} from './js/weather.js?v=1798543694';
+import {createLife,NAMES} from './js/life.js?v=1798543694';
+import {createAir,BOATS} from './js/air.js?v=1798543694';
+import {createSound} from './js/sound.js?v=1798543694';
+import {setupText,scramble} from './js/motion.js?v=1798543694';
 setupText();
 try{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -940,8 +940,8 @@ const sF=V(0,0,0);const stageFor=(uu,t)=>{const c=Math.round(uu);if(c===C_REEF){
  lowK=1-clamp((camera.position.distanceTo(camT)-2.2)/2.5);{const y=-.0192*lowK;sandI.position.y=vegI.position.y=palmI.position.y=y;const pl=oScene.getObjectByName('placeLights');if(pl)pl.position.y=y}PALMS.value=lerp(.3,1,clamp((camera.position.distanceTo(camT)-1.6)/3.5));
  boats.forEach(b=>{b.nav.visible=NIGHT.value>.3;b.nav.scale.setScalar(clamp(camera.position.distanceTo(b.g.position)*.6,.6,3))})};
 /* redhan follows the cursor over dark water */
-const gT={x:1e9,z:0,t:0};const glowTrail=(x,z,dist,t,tap)=>{if(NIGHT.value<.25)return;const s=dist*.026;const d=Math.hypot(x-gT.x,z-gT.z);if(tap){for(let q=0;q<7;q++){const a=q*.9;LIFE4.stamp(x+Math.cos(a)*s*q*.32,z+Math.sin(a)*s*q*.32,s*(1.1+q*.1),0,3.4,1.3)}gT.x=x;gT.z=z;gT.t=t;return}
- if(d>s*24||t-gT.t>.6){gT.x=x;gT.z=z;gT.t=t;LIFE4.stamp(x,z,s,0,2.8,.9);return}const st=s*.42;if(d<st)return;const n=Math.min(9,Math.floor(d/st));for(let q=1;q<=n;q++){const f=q/n;LIFE4.stamp(gT.x+(x-gT.x)*f+(Math.random()-.5)*s*.35,gT.z+(z-gT.z)*f+(Math.random()-.5)*s*.35,s*(.7+Math.random()*.6),0,2.4+Math.random()*1.5,.95)}gT.x=x;gT.z=z;gT.t=t};
+const gT={x:1e9,z:0,t:0};const glowTrail=(x,z,dist,t,tap)=>{if(NIGHT.value<.25)return;const s=dist*.024;const d=Math.hypot(x-gT.x,z-gT.z);if(tap){for(let q=0;q<7;q++){const a=q*.9;LIFE4.stamp(x+Math.cos(a)*s*q*.32,z+Math.sin(a)*s*q*.32,s*(1.1+q*.1),0,3.4,1.3)}gT.x=x;gT.z=z;gT.t=t;return}
+ if(d>s*24||t-gT.t>.6){gT.x=x;gT.z=z;gT.t=t;LIFE4.stamp(x,z,s,0,2.8,.9);return}const st=s*.42;if(d<st)return;const n=Math.min(9,Math.floor(d/st));for(let q=1;q<=n;q++){const f=q/n;LIFE4.stamp(gT.x+(x-gT.x)*f+(Math.random()-.5)*s*.35,gT.z+(z-gT.z)*f+(Math.random()-.5)*s*.35,s*(.7+Math.random()*.6),0,2.4+Math.random()*1.6,.5)}gT.x=x;gT.z=z;gT.t=t};
 /* live labels: the flight on approach, the office, animals */
 const lbT=V(0,0,0);const liveTags=(list,uu,t)=>{const near=c=>Math.abs(uu-c)<.4;
  if(near(C_AIR)&&AIR.ready){const p=AIR.lead;if(p&&p.g.visible)list.push(tagFor(p.g.position.clone().setY(p.g.position.y+.02),{app:'On approach · runway '+(p.n?'36':'18'),roll:'Touchdown',dep:'Departing'}[p.ph]||'','br'));const s=AIR.seas.find(q=>q.g.position.distanceTo(camera.position)<2.2&&q.fast>.2&&q.wet);if(s)list.push(tagFor(s.g.position.clone().setY(s.g.position.y+.012),'Seaplane · '+s.name,'br'))}
