@@ -7,12 +7,12 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js';
-import {createWeather} from './js/weather.js';
-import {createLife,NAMES} from './js/life.js';
-import {createAir,BOATS} from './js/air.js';
-import {createSound} from './js/sound.js';
-import {setupText,scramble} from './js/motion.js';
+import {SKYF as SKYF4,MILKF,SEAF,M2U as U1M} from './js/glsl.js?v=1798543017';
+import {createWeather} from './js/weather.js?v=1798543017';
+import {createLife,NAMES} from './js/life.js?v=1798543017';
+import {createAir,BOATS} from './js/air.js?v=1798543017';
+import {createSound} from './js/sound.js?v=1798543017';
+import {setupText,scramble} from './js/motion.js?v=1798543017';
 setupText();
 try{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -303,7 +303,7 @@ const resize=()=>{const w=innerWidth,h=innerHeight;renderer.setPixelRatio(pr);co
  bloom.strength=mobile?.55:.62;scroller.style.height=((N-1)*PER*100+100)+'vh';build();requestAnimationFrame(()=>{measure();if(!pAnim&&ANCH.length===N)window.scrollTo(0,ANCH[stableC])})};
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));resize();measure();
 const perf={acc:0,n:0,cool:3};
-const perfTick=rdt=>{perf.acc+=rdt;perf.n++;perf.cool-=rdt;if(perf.n<45||perf.cool>0)return;const avg=perf.acc/perf.n;perf.acc=0;perf.n=0;
+const perfTick=rdt=>{if(rdt>.2||document.hidden)return;perf.acc+=rdt;perf.n++;perf.cool-=rdt;if(perf.n<45||perf.cool>0)return;const avg=perf.acc/perf.n;perf.acc=0;perf.n=0;
  if(avg>1/38&&pr>1){pr=Math.max(1,pr-.25);perf.cool=2.5;resize()}else if(avg<1/57&&pr<DPR){pr=Math.min(DPR,pr+.25);perf.cool=8;resize()}};
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#lost').classList.add('show')});
 
@@ -453,7 +453,7 @@ const water=new THREE.Mesh(new THREE.PlaneGeometry(3600,3600),new THREE.ShaderMa
  float vnW(vec2 p){return vn2(p);}
  float caus(vec2 p,float t){vec2 q=p+vec2(vn2(p*.7+t*.5),vn2(p*.7-t*.45+5.))*1.4;float a=abs(sin(vn2(q*1.7+t*.3)*6.283)),b=abs(sin(vn2(q*2.3-t*.35+9.)*6.283));return pow(1.-min(a,b),3.2)*.62+pow(1.-max(a,b),2.)*.25;}
  vec3 bed(vec2 m,out float reef){float dune=vn2(m*.045)*.6+vn2(m*.13+4.)*.4,rip=.5+.5*sin(m.x*1.9+m.y*.8+vn2(m*.35)*7.);vec3 sand=mix(vec3(.78,.7,.52),vec3(.95,.89,.74),dune)*(.93+.07*rip);
-  float r=fbm3(m*.05+20.)*.72+vn2(m*.21+7.)*.28;reef=smoothstep(.56,.68,r);float d=vn2(m*.9),e=vn2(m*2.3+3.);vec3 co=mix(vec3(.1,.13,.08),vec3(.36,.25,.17),d);co=mix(co,vec3(.42,.2,.26),smoothstep(.72,.86,e)*.7);co=mix(co,vec3(.5,.46,.22),smoothstep(.78,.9,vn2(m*1.4+13.))*.8);
+  float r=fbm3(m*.05+20.)*.72+vn2(m*.21+7.)*.28+(vn2(m*.8+31.)-.5)*.13+(vn2(m*2.4)-.5)*.07;reef=smoothstep(.585,.64,r);float d=vn2(m*.9),e=vn2(m*2.3+3.);vec3 co=mix(vec3(.1,.13,.08),vec3(.36,.25,.17),d);co=mix(co,vec3(.42,.2,.26),smoothstep(.72,.86,e)*.7);co=mix(co,vec3(.5,.46,.22),smoothstep(.78,.9,vn2(m*1.4+13.))*.8);
   float gr=smoothstep(.6,.72,vn2(m*.08+40.))*.35;return mix(mix(sand,sand*vec3(.62,.74,.5),gr),co,reef*.92);}
  void main(){float dist=length(vR);vec3 V=-vR/dist;vec2 rel=-V.xz*(cameraPosition.y/max(V.y,1e-5));if(V.y<1e-4)rel=vR.xz;dist=min(dist,length(vec3(rel,cameraPosition.y)));vec2 p=cameraPosition.xz+rel,lp=uCamO+rel;
   float px=max(length(dFdx(rel)),length(dFdy(rel)));
@@ -474,7 +474,7 @@ const water=new THREE.Mesh(new THREE.PlaneGeometry(3600,3600),new THREE.ShaderMa
   float li=(.5+.5*max(dot(N,uL),0.)+.25)*uAmb*shad;wc*=li;
   /* close to shallow water you see through it: refracted sea bed, coral, sand ripples, caustics */
   float see=smoothstep(1.5,.3,dist)*smoothstep(.34,.6,shc);
-  if(see>.001){float dm=mix(17.,4.4,smoothstep(.4,.95,shc))+(vn2(lp*26.)-.5)*3.2;vec3 T=refract(-V,normalize(vec3(-g.x*1.6,1.,-g.y*1.6)),.7502);vec2 m=(lp+T.xz/max(-T.y,.25)*dm/1428.)*1428.;float rf;vec3 b=bed(m,rf);float dd=max(1.2,dm-rf*1.9);
+  if(see>.001){float dm=mix(17.,4.4,smoothstep(.4,.95,shc))+(vn2(lp*26.)-.5)*3.2;vec3 T=refract(-V,normalize(vec3(-g.x*1.1,1.,-g.y*1.1)),.7502);vec2 m=(lp+T.xz/max(-T.y,.25)*dm/1428.)*1428.;float rf;vec3 b=bed(m,rf);float dd=max(1.2,dm-rf*1.9);
    float pathL=dd*(1.+1./max(-T.y,.3));vec3 ab=exp(-pathL*vec3(.21,.042,.03));float cau=caus(m*.32,uT*1.1);vec3 up=vec3(.0,.31,.5);
    vec3 c=b*b*1.12*ab*(li*.92+cau*uLC*1.25*shad*exp(-dd*.07)*step(.05,uL.y))+up*(1.-ab.g)*li*1.25;c=mix(c,vec3(.12,.3,.8)*dot(c,vec3(.2,.5,.3))*1.15+vec3(.0,.003,.012),uN*.85);wc=mix(wc,c,see);}
   else {float cs=pow(abs(sin(vn2(p*16.+uT*.35)*6.283)),7.)*smoothstep(.4,.9,shc)*nr;wc+=vec3(.5,.85,.8)*cs*.35*clamp(uAmb*.55,.04,1.);}
@@ -1059,7 +1059,7 @@ const loop=now=>{requestAnimationFrame(loop);const rdt=Math.min((now-last)/1000,
 scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial&&!o.material.transparent){o.castShadow=true;o.receiveShadow=true}});
 /* debug camera */
 const DBGC=(QS.get('cam')||'').split(',').map(Number).filter(isFinite).length===6?QS.get('cam').split(',').map(Number):null;
-const todEl=$('#tod');window.__v4={ff:(sec,r=.05)=>{for(let q=0;q<sec;q+=r){uT.value+=r;AIR.update(r,uT.value,camera,WX);LIFE4.update(r,uT.value,camera,true);boats.forEach(b=>b.a+=b.s*r)}},wx:m=>{WX.set(m);WX.update(9,9,uT.value,camera,1,true,1)},WX,LIFE4,AIR,go,setClock,MP,REGION,camera,renderer,scene:oScene,U:()=>curU,jump:c=>{started=true;introT=1;stableC=c;measure();window.scrollTo(0,ANCH[c]);sp=c/(N-1)}};window.__sky={SKY,skyU,NIGHT,AMB,KEY,sunL,hemiL,shieldU,RIP,U:()=>curU};
+const todEl=$('#tod');window.__v4={bench:(n=20)=>{const gl=renderer.getContext(),b=new Uint8Array(4),t0=performance.now();for(let i=0;i<n;i++){composer.render();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,b)}return +((performance.now()-t0)/n).toFixed(1)},ff:(sec,r=.05)=>{for(let q=0;q<sec;q+=r){uT.value+=r;AIR.update(r,uT.value,camera,WX);LIFE4.update(r,uT.value,camera,true);boats.forEach(b=>b.a+=b.s*r)}},wx:m=>{WX.set(m);WX.update(9,9,uT.value,camera,1,true,1)},WX,LIFE4,AIR,go,setClock,MP,REGION,camera,renderer,scene:oScene,U:()=>curU,jump:c=>{started=true;introT=1;stableC=c;measure();window.scrollTo(0,ANCH[c]);sp=c/(N-1)}};window.__sky={SKY,skyU,NIGHT,AMB,KEY,sunL,hemiL,shieldU,RIP,U:()=>curU};
 const moonSVG=p=>{const r=6,a=2*Math.PI*p,rx=(Math.abs(Math.cos(a))*r).toFixed(2),s1=p<.5?1:0,gib=Math.cos(a)<0;return `<svg class="mi" viewBox="-7 -7 14 14" aria-hidden="true"><circle r="6" fill="#2a2630"/><path d="M0 -6A6 6 0 0 ${s1} 0 6A${rx} 6 0 0 ${gib?s1:1-s1} 0 -6Z" fill="#f2ead8"/></svg>`};
 requestAnimationFrame(loop);
 window.__ok=true;
