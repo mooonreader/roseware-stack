@@ -7,7 +7,8 @@ boardroom balcony door to the building on the Malé waterfront, and up through t
 The sky follows the real time in Malé.
 
 - Live site: https://mooonreader.github.io/roseware-stack/
-- Previous versions: [/v4/](https://mooonreader.github.io/roseware-stack/v4/) (island world), [/v3/](https://mooonreader.github.io/roseware-stack/v3/) (the stack)
+- **[/v4/](https://mooonreader.github.io/roseware-stack/v4/)**: v3's world, alive. Live Malé time and weather (Open-Meteo), real sun, moon, stars and Milky Way, whale sharks, dolphins, mantas, redhan, Velana air traffic, seaplanes.
+- Previous versions: [/v4-classic/](https://mooonreader.github.io/roseware-stack/v4-classic/) (island world, formerly at /v4/), [/v3/](https://mooonreader.github.io/roseware-stack/v3/) (the stack)
 
 ## How it is built
 
